@@ -4,14 +4,26 @@ import android.content.Intent
 import android.content.res.Configuration
 import androidx.car.app.Screen
 import androidx.car.app.Session
-import androidx.car.app.SessionInfo
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import com.carbrowser.bridge.AutoBridgeModule
 
 /**
  * BrowserSession - Manages the Android Auto session lifecycle.
- * When the phone connects to Android Auto, this session is created
- * and the MainCarScreen is shown on the car display.
  */
-class BrowserSession : Session() {
+class BrowserSession : Session(), DefaultLifecycleObserver {
+
+    init {
+        lifecycle.addObserver(this)
+    }
+
+    override fun onCreate(owner: LifecycleOwner) {
+        AutoBridgeModule.instance?.setConnectionState(true)
+    }
+
+    override fun onDestroy(owner: LifecycleOwner) {
+        AutoBridgeModule.instance?.setConnectionState(false)
+    }
 
     override fun onCreateScreen(intent: Intent): Screen {
         return MainCarScreen(carContext)

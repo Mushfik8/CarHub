@@ -104,7 +104,12 @@ export const BrowserScreen: React.FC = () => {
       <TabBar />
 
       {/* Address Bar */}
-      <AddressBar onSubmit={handleUrlSubmit} onVoicePress={handleVoicePress} />
+      <AddressBar
+        onSubmit={handleUrlSubmit}
+        onVoicePress={handleVoicePress}
+        onGoBack={() => webViewRef.current?.goBack()}
+        onGoForward={() => webViewRef.current?.goForward()}
+      />
 
       {/* WebView */}
       <View style={styles.webViewContainer}>

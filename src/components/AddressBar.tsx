@@ -17,9 +17,11 @@ import {formatUrl} from '../services/SearchService';
 interface AddressBarProps {
   onSubmit: (url: string) => void;
   onVoicePress: () => void;
+  onGoBack: () => void;
+  onGoForward: () => void;
 }
 
-export const AddressBar: React.FC<AddressBarProps> = ({onSubmit, onVoicePress}) => {
+export const AddressBar: React.FC<AddressBarProps> = ({onSubmit, onVoicePress, onGoBack, onGoForward}) => {
   const {currentUrl, isLoading, canGoBack, canGoForward} = useBrowserStore();
   const [inputText, setInputText] = useState(currentUrl);
   const [isFocused, setIsFocused] = useState(false);
@@ -52,13 +54,13 @@ export const AddressBar: React.FC<AddressBarProps> = ({onSubmit, onVoicePress}) 
         <TouchableOpacity
           style={[styles.navBtn, !canGoBack && styles.navBtnDisabled]}
           disabled={!canGoBack}
-          onPress={() => useBrowserStore.getState().setCanGoBack(false)}>
+          onPress={onGoBack}>
           <Text style={[styles.navIcon, !canGoBack && styles.navIconDisabled]}>◀</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.navBtn, !canGoForward && styles.navBtnDisabled]}
           disabled={!canGoForward}
-          onPress={() => useBrowserStore.getState().setCanGoForward(false)}>
+          onPress={onGoForward}>
           <Text style={[styles.navIcon, !canGoForward && styles.navIconDisabled]}>▶</Text>
         </TouchableOpacity>
       </View>

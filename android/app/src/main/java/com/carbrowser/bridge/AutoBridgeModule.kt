@@ -8,7 +8,21 @@ import com.facebook.react.modules.core.DeviceEventManagerModule
 
 class AutoBridgeModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
 
-    private var isConnected = false
+    companion object {
+        var isConnected = false
+        var instance: AutoBridgeModule? = null
+    }
+
+    init {
+        instance = this
+    }
+
+    fun setConnectionState(connected: Boolean) {
+        isConnected = connected
+        reactApplicationContext
+            .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+            .emit("onCarDisplayConnected", mapOf("connected" to connected))
+    }
 
     override fun getName(): String {
         return "AutoBridgeModule"

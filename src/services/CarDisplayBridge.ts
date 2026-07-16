@@ -17,6 +17,7 @@ class CarDisplayBridgeClass {
   private searchCallback: CarSearchCallback | null = null;
   private bookmarkTapCallback: CarBookmarkTapCallback | null = null;
   private resultTapCallback: CarResultTapCallback | null = null;
+  private connectionCallback: ((connected: boolean, platform: 'android_auto' | 'carplay') => void) | null = null;
 
   constructor() {
     this.setupBridge();
@@ -50,6 +51,10 @@ class CarDisplayBridgeClass {
     this.eventEmitter.addListener('onCarResultTap', (event: {url: string}) => {
       this.resultTapCallback?.(event.url);
     });
+
+    this.eventEmitter.addListener('onCarDisplayConnected', (event: {connected: boolean}) => {
+      this.connectionCallback?.(event.connected, 'android_auto');
+    });
   }
 
   private setupIOSListeners() {
@@ -65,6 +70,10 @@ class CarDisplayBridgeClass {
 
     this.eventEmitter.addListener('onCarPlayResultTap', (event: {url: string}) => {
       this.resultTapCallback?.(event.url);
+    });
+
+    this.eventEmitter.addListener('onCarDisplayConnected', (event: {connected: boolean}) => {
+      this.connectionCallback?.(event.connected, 'carplay');
     });
   }
 
@@ -123,6 +132,13 @@ class CarDisplayBridgeClass {
    */
   onCarResultTap(callback: CarResultTapCallback): void {
     this.resultTapCallback = callback;
+  }
+
+  /**
+   * Register callback for connection state changes
+   */
+  onConnectionChange(callback: (connected: boolean, platform: 'android_auto' | 'carplay') => void): void {
+    this.connectionCallback = callback;
   }
 
   /**

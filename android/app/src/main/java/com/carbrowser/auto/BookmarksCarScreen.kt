@@ -1,5 +1,7 @@
 package com.carbrowser.auto
 
+import android.content.Intent
+import android.net.Uri
 import android.graphics.Color
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
@@ -12,7 +14,6 @@ import androidx.core.graphics.drawable.IconCompat
  */
 class BookmarksCarScreen(carContext: CarContext) : Screen(carContext) {
 
-    // Default bookmarks - in a full implementation these would sync from React Native
     private val bookmarks = listOf(
         Triple("Google", "https://google.com", "Search engine"),
         Triple("YouTube", "https://m.youtube.com", "Video streaming"),

@@ -27,11 +27,21 @@ const TabIcon = ({icon, focused}: {icon: string; focused: boolean}) => (
 );
 
 function App(): React.JSX.Element {
-  const {loadBookmarks, setCurrentUrl, setSearchResults, bookmarks} = useBrowserStore();
+  const {loadBookmarks, setCurrentUrl, setSearchResults, bookmarks, setCarConnected} = useBrowserStore();
 
   // Initialize app
   useEffect(() => {
     loadBookmarks();
+
+    // Check initial connection state
+    CarDisplayBridge.isConnected().then(connected => {
+      setCarConnected(connected, 'android_auto'); // We default to android_auto on Android
+    });
+
+    // Listen for connection state changes
+    CarDisplayBridge.onConnectionChange((connected, platform) => {
+      setCarConnected(connected, platform);
+    });
 
     // Set up car display bridge callbacks
     CarDisplayBridge.onCarSearchQuery(async (query: string) => {

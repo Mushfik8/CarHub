@@ -1,97 +1,92 @@
 package com.carbrowser.auto
 
+import android.content.Intent
+import android.net.Uri
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.model.*
-import androidx.car.app.model.SearchTemplate.SearchCallback
 
 /**
  * SearchCarScreen - Car display search interface.
- * Uses Android Auto's native SearchTemplate which provides
- * a keyboard (or voice input) optimized for car displays.
+ * Uses ListTemplate with pre-built search options since
+ * SearchTemplate is restricted to certain categories.
  */
 class SearchCarScreen(
     carContext: CarContext,
     private val startWithVoice: Boolean = false
 ) : Screen(carContext) {
 
-    private var searchQuery: String = ""
-    private var isSearching: Boolean = false
-    private var results: List<Row> = emptyList()
-
     override fun onGetTemplate(): Template {
-        val searchCallback = object : SearchCallback {
-            override fun onSearchTextChanged(searchText: String) {
-                searchQuery = searchText
-            }
+        val listBuilder = ItemList.Builder()
 
-            override fun onSearchSubmitted(searchText: String) {
-                searchQuery = searchText
-                isSearching = true
-                invalidate()
-
-                // Perform search - in production this would call the React Native bridge
-                // For now, we generate direct Google search results
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                    isSearching = false
-                    
-                    val googleUrl = "https://www.google.com/search?q=${java.net.URLEncoder.encode(searchText, "UTF-8")}"
-                    
-                    results = listOf(
-                        Row.Builder()
-                            .setTitle("Open in Browser: $searchText")
-                            .addText("View full Google search results")
-                            .setOnClickListener {
-                                screenManager.push(WebViewCarScreen(carContext, googleUrl))
-                            }
-                            .build(),
-                        Row.Builder()
-                            .setTitle("Wikipedia: $searchText")
-                            .addText("Search on Wikipedia")
-                            .setOnClickListener {
-                                val wikiUrl = "https://en.m.wikipedia.org/wiki/Special:Search?search=${java.net.URLEncoder.encode(searchText, "UTF-8")}"
-                                screenManager.push(WebViewCarScreen(carContext, wikiUrl))
-                            }
-                            .build(),
-                        Row.Builder()
-                            .setTitle("YouTube: $searchText")
-                            .addText("Search videos")
-                            .setOnClickListener {
-                                val ytUrl = "https://m.youtube.com/results?search_query=${java.net.URLEncoder.encode(searchText, "UTF-8")}"
-                                screenManager.push(WebViewCarScreen(carContext, ytUrl))
-                            }
-                            .build(),
-                        Row.Builder()
-                            .setTitle("Reddit: $searchText")
-                            .addText("Search Reddit discussions")
-                            .setOnClickListener {
-                                val redditUrl = "https://www.reddit.com/search/?q=${java.net.URLEncoder.encode(searchText, "UTF-8")}"
-                                screenManager.push(WebViewCarScreen(carContext, redditUrl))
-                            }
-                            .build()
-                    )
-                    invalidate()
-                }, 800)
-            }
-        }
-
-        val builder = SearchTemplate.Builder(searchCallback)
-            .setHeaderAction(Action.BACK)
-            .setShowKeyboardByDefault(!startWithVoice)
-
-        if (isSearching) {
-            builder.setLoading(true)
-        } else if (results.isNotEmpty()) {
-            val itemListBuilder = ItemList.Builder()
-            results.forEach { itemListBuilder.addItem(it) }
-            builder.setItemList(itemListBuilder.build())
-        } else if (searchQuery.isNotEmpty()) {
-            val itemList = ItemList.Builder()
-                .setNoItemsMessage("No results found for '$searchQuery'")
+        listBuilder.addItem(
+            Row.Builder()
+                .setTitle("Google Search")
+                .addText("Search the web")
+                .setOnClickListener {
+                    openWebView("https://google.com")
+                }
                 .build()
-            builder.setItemList(itemList)
-        }
+        )
 
-        return builder.build()
+        listBuilder.addItem(
+            Row.Builder()
+                .setTitle("YouTube")
+                .addText("Watch videos")
+                .setOnClickListener {
+                    openWebView("https://m.youtube.com")
+                }
+                .build()
+        )
+
+        listBuilder.addItem(
+            Row.Builder()
+                .setTitle("Wikipedia")
+                .addText("Search the encyclopedia")
+                .setOnClickListener {
+                    openWebView("https://en.m.wikipedia.org")
+                }
+                .build()
+        )
+
+        listBuilder.addItem(
+            Row.Builder()
+                .setTitle("Reddit")
+                .addText("Social news & discussions")
+                .setOnClickListener {
+                    openWebView("https://www.reddit.com")
+                }
+                .build()
+        )
+
+        listBuilder.addItem(
+            Row.Builder()
+                .setTitle("Google News")
+                .addText("Latest news headlines")
+                .setOnClickListener {
+                    openWebView("https://news.google.com")
+                }
+                .build()
+        )
+
+        listBuilder.addItem(
+            Row.Builder()
+                .setTitle("Google Maps")
+                .addText("Navigation & directions")
+                .setOnClickListener {
+                    openWebView("https://maps.google.com")
+                }
+                .build()
+        )
+
+        return ListTemplate.Builder()
+            .setTitle("Search & Browse")
+            .setHeaderAction(Action.BACK)
+            .setSingleList(listBuilder.build())
+            .build()
+    }
+
+    private fun openWebView(url: String) {
+        screenManager.push(WebViewCarScreen(carContext, url))
     }
 }
